@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useCallback } from "react";
 import {
   Box,
   Typography,
@@ -92,14 +92,7 @@ const AdminDashboard = () => {
   const [vendorFilter, setVendorFilter] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
 
-  useEffect(() => {
-    if (auth.authenticate) {
-      dispatch(getAllOrders());
-      fetchSellers();
-    }
-  }, [auth.authenticate, dispatch]);
-
-  const fetchSellers = async () => {
+  const fetchSellers = useCallback(async () => {
     try {
       setSellersLoading(true);
       const token = auth.token || localStorage.getItem("token");
@@ -112,7 +105,14 @@ const AdminDashboard = () => {
     } finally {
       setSellersLoading(false);
     }
-  };
+  }, [auth.token]);
+
+  useEffect(() => {
+    if (auth.authenticate) {
+      dispatch(getAllOrders());
+      fetchSellers();
+    }
+  }, [auth.authenticate, dispatch, fetchSellers]);
 
   const handleStatusUpdate = (orderId, nextStatus) => {
     dispatch(updateOrderStatus({ orderId, type: nextStatus }));

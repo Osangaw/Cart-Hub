@@ -1,6 +1,6 @@
 import React from 'react';
 import { PaystackButton } from 'react-paystack';
-import { useDispatch } from 'react-redux';
+
 
 const PaystackPayment = ({ totalAmount, email, onSuccess }) => {
     

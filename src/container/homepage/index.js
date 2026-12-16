@@ -30,8 +30,14 @@ const Homepage = () => {
   const productState = useSelector((state) => state.product);
   const auth = useSelector((state) => state.auth);
 
-  const allProducts = productState?.products || [];
-  const searchResults = productState?.searchResults || [];
+const allProducts = useMemo(
+  () => productState?.products || [],
+  [productState?.products]
+);
+const searchResults = useMemo(
+  () => productState?.searchResults || [],
+  [productState?.searchResults]
+);
   const loading = productState?.loading || false;
 
   const role = auth.user?.role || "user";
