@@ -1,70 +1,43 @@
-# Getting Started with Create React App
+# CartHub — Multi-Vendor E-Commerce Marketplace
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+**CartHub** is a full-stack multi-vendor e-commerce platform built with React, Redux, Material-UI, and Paystack. Shoppers can browse products across verified independent storefronts in a single unified cart, while sellers manage their own inventory, storefront branding, and order fulfillment from a dedicated Seller Studio.
 
-## Available Scripts
+🔗 **Live App:** [https://cart-hub-virid.vercel.app](https://cart-hub-virid.vercel.app)  
+⚙️ **Backend API:** [https://e-commerce-backend-r8j1.onrender.com](https://e-commerce-backend-r8j1.onrender.com)
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## Key Features
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### Shopper Experience
+* **Multi-Vendor Catalog & Storefronts:** Filter products by category or independent vendor store, and visit dedicated public storefront pages (`/store/:sellerId`).
+* **Unified Cart & Address Management:** Persistent cart synchronization, saved shipping addresses, and instant quantity/stock validation.
+* **Flexible Checkout:** Integrated **Paystack** online card/bank payment verification alongside Cash on Delivery (COD).
+* **Real-Time Order Tracking:** Item-level fulfillment status tracking (`Ordered` → `Packed` → `Shipped` → `Delivered`).
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### Seller Studio (`/seller/dashboard`)
+* **Self-Service Store Onboarding:** Register directly as a Seller or upgrade an existing Buyer account into a storefront from the user profile.
+* **Inventory Management:** Create, edit, and delete products with multi-image uploads and real-time stock tracking.
+* **Vendor-Scoped Fulfillment:** View revenue KPIs and fulfill customer order items belonging specifically to your storefront.
 
-### `npm test`
+### Admin Console (`/admin/dashboard`)
+* **Platform Analytics:** Track Gross Marketplace Volume (GMV), total orders, active fulfillments, and registered vendor storefronts.
+* **Store Directory & Vendor Filtering:** Inspect all registered sellers, view per-store product/sales metrics, and filter orders by vendor or fulfillment stage.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+---
 
-### `npm run build`
+## Tech Stack
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+* **Frontend:** React 19, React Router, Redux & Redux Thunk
+* **UI & Styling:** Material-UI (`@mui/material`, `@mui/icons-material`), Emotion
+* **Networking & Payments:** Axios, Paystack (`react-paystack`)
+* **Deployment:** Vercel
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+---
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+## Local Setup
 
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. **Clone the repository:**
+   ```bash
+   git clone [https://github.com/Osangaw/Cart-Hub.git](https://github.com/Osangaw/Cart-Hub.git)
+   cd Cart-Hub
