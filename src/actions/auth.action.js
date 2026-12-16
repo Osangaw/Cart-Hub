@@ -71,7 +71,6 @@ export const login = (user) => {
   };
 };
 
-// Upgrade an existing Buyer account into a Vendor ('seller')
 export const becomeSeller = (storeData) => {
   return async (dispatch, getState) => {
     try {
