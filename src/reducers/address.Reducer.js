@@ -6,7 +6,7 @@ const initState = {
     loading: false
 };
 
-export default (state = initState, action) => {
+const addressReducer = (state = initState, action) => {
     switch (action.type) {
         
         case addressConstants.GET_USER_ADDRESS_REQUEST:
@@ -86,3 +86,4 @@ export default (state = initState, action) => {
             return state;
     }
 };
+export default addressReducer;

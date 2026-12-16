@@ -7,7 +7,7 @@ const initialState = {
   updatingCart: false,
 };
 
-export default (state = initialState, action) => {
+const cartReducer = (state = initState, action) => {
   switch (action.type) {
     
     case cartConstant.CART_REQUEST:
@@ -118,3 +118,5 @@ export default (state = initialState, action) => {
       return state;
   }
 };
+
+export default cartReducer;

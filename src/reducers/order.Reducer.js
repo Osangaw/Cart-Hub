@@ -10,7 +10,7 @@ const initState = {
   placedOrderId: null, // To track if an order was just placed successfully
 };
 
-export default (state = initState, action) => {
+const orderReducer = (state = initState, action) => {
   switch (action.type) {
     
     // --- USER: GET ORDERS ---
@@ -85,3 +85,4 @@ export default (state = initState, action) => {
       return state;
   }
 };
+export default orderReducer

@@ -8,7 +8,7 @@ const initState = {
     error: null
 };
 
-export default (state = initState, action) => {
+const productReducer = (state = initState, action) => {
     switch (action.type) {
         
         // --- FETCH ALL PRODUCTS ---
@@ -99,3 +99,4 @@ export default (state = initState, action) => {
             return state;
     }
 };
+export default productReducer

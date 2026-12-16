@@ -15,8 +15,7 @@ const initState = {
   error: null,
   message: "",
 };
-
-export default (state = initState, action) => {
+const authReducer = (state = initState, action) => {
   switch (action.type) {
     case authConstants.LOGIN_REQUEST:
       return {
@@ -93,3 +92,5 @@ export default (state = initState, action) => {
       return state;
   }
 };
+
+export default authReducer;
