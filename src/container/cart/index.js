@@ -1,3 +1,4 @@
+import React, { useEffect } from "react";
 import {
   Box,
   Typography,
@@ -5,18 +6,19 @@ import {
   Button,
   CircularProgress,
   Grid,
-  Card,
-  CardContent,
+  Paper,
   Divider,
-  Paper
+  Container,
+  Stack,
+  Chip,
 } from "@mui/material";
-import { useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline"; // Cleaner icon
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import AddIcon from "@mui/icons-material/Add";
 import RemoveIcon from "@mui/icons-material/Remove";
-import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined'; // For empty state
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ShoppingBagOutlinedIcon from "@mui/icons-material/ShoppingBagOutlined";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
+import { useDispatch, useSelector } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import {
   decrementQuantity,
@@ -29,22 +31,26 @@ import Layout from "../../components/layout";
 const Cart = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  
+
   const { cartItems, loading } = useSelector((state) => state.cart);
-  const auth = useSelector((state) => state.auth); 
+  const auth = useSelector((state) => state.auth);
 
   useEffect(() => {
     dispatch(getCartItems());
   }, [dispatch]);
 
-  // --- DATA ADAPTER (Keeps logic safe) ---
+  // --- DATA ADAPTER (Preserves existing backend & local cart shapes) ---
   const getProductData = (item) => {
     if (item.productId && typeof item.productId === "object") {
+      const p = item.productId;
       return {
-        _id: item.productId._id,
-        name: item.productId.name,
-        price: item.productId.price,
-        image: item.productId.image,
+        _id: p._id,
+        name: p.name,
+        price: p.price,
+        image:
+          (p.images && p.images.length > 0 ? p.images[0].img : null) ||
+          p.image ||
+          "",
         quantity: item.quantity,
         isValid: true,
       };
@@ -55,8 +61,14 @@ const Cart = () => {
         _id: localProduct._id,
         name: localProduct.name,
         price: localProduct.price,
-        image: localProduct.image,
-        quantity: item.quantity || localProduct.qty,
+        image:
+          (localProduct.images && localProduct.images.length > 0
+            ? localProduct.images[0].img
+            : null) ||
+          localProduct.image ||
+          localProduct.img ||
+          "",
+        quantity: item.quantity || localProduct.qty || 1,
         isValid: true,
       };
     }
@@ -65,7 +77,7 @@ const Cart = () => {
       name: "Unavailable Product",
       price: 0,
       image: "",
-      quantity: item.quantity,
+      quantity: item.quantity || 1,
       isValid: false,
     };
   };
@@ -78,50 +90,115 @@ const Cart = () => {
         }, 0)
       : 0;
 
+  const totalUnits =
+    cartItems && Array.isArray(cartItems)
+      ? cartItems.reduce((sum, item) => sum + Number(getProductData(item).quantity), 0)
+      : 0;
+
   const onCheckoutClick = () => {
     if (auth.authenticate) {
       navigate("/checkout");
     } else {
-      navigate("/signin", { state: { from: "/cart" } });
+      navigate("/signin", { state: { from: "/checkout" } });
     }
   };
 
-  if (loading)
+  if (loading) {
     return (
       <Layout>
-        <Box sx={{ height: "80vh", display: "flex", justifyContent: "center", alignItems: "center" }}>
+        <Box
+          sx={{
+            bgcolor: "#FAF9F6",
+            height: "80vh",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: 2,
+          }}
+        >
           <CircularProgress sx={{ color: "#6A1B1A" }} />
+          <Typography variant="body2" color="text.secondary">
+            Loading your shopping bag...
+          </Typography>
         </Box>
       </Layout>
     );
+  }
 
   // --- EMPTY STATE ---
   if (!cartItems || !Array.isArray(cartItems) || cartItems.length === 0) {
     return (
       <Layout>
-        <Box sx={{ 
-            display: "flex", 
-            flexDirection: "column", 
-            alignItems: "center", 
-            justifyContent: "center", 
-            minHeight: "60vh",
-            textAlign: "center"
-        }}>
-            <ShoppingBagOutlinedIcon sx={{ fontSize: 100, color: "#e0e0e0", mb: 2 }} />
-            <Typography variant="h5" color="text.secondary" gutterBottom>
-                Your cart is currently empty
+        <Box
+          sx={{
+            bgcolor: "#FAF9F6",
+            minHeight: "80vh",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            p: 3,
+          }}
+        >
+          <Paper
+            elevation={0}
+            sx={{
+              p: { xs: 4, sm: 6 },
+              textAlign: "center",
+              borderRadius: 4,
+              bgcolor: "#FFFFFF",
+              border: "1px solid #EAE8E3",
+              maxWidth: 460,
+              width: "100%",
+            }}
+          >
+            <Box
+              sx={{
+                width: 72,
+                height: 72,
+                borderRadius: "50%",
+                bgcolor: "#F7F6F2",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                mx: "auto",
+                mb: 2.5,
+              }}
+            >
+              <ShoppingBagOutlinedIcon sx={{ fontSize: 36, color: "#6A1B1A" }} />
+            </Box>
+            <Typography
+              variant="h5"
+              fontWeight={800}
+              color="#141414"
+              gutterBottom
+            >
+              Your bag is empty
             </Typography>
-            <Typography variant="body2" color="text.disabled" sx={{ mb: 4 }}>
-                Looks like you haven't added anything to your cart yet.
+            <Typography
+              variant="body2"
+              color="text.secondary"
+              sx={{ mb: 3.5, lineHeight: 1.6 }}
+            >
+              Explore our latest collection and add your favorite essentials to
+              get started.
             </Typography>
             <Button
               onClick={() => navigate("/")}
               variant="contained"
               size="large"
-              sx={{ bgcolor: "#6A1B1A", px: 4, py: 1.5, borderRadius: 50 }}
+              sx={{
+                bgcolor: "#6A1B1A",
+                px: 4,
+                py: 1.5,
+                borderRadius: 2.5,
+                fontWeight: 700,
+                "&:hover": { bgcolor: "#4A100F" },
+              }}
             >
-              Start Shopping
+              Explore Products
             </Button>
+          </Paper>
         </Box>
       </Layout>
     );
@@ -130,155 +207,371 @@ const Cart = () => {
   // --- MAIN CONTENT ---
   return (
     <Layout>
-      <Box sx={{ px: { xs: 2, md: 8 }, py: 4, bgcolor: "#f9f9f9", minHeight: "100vh" }}>
-        
-        {/* Page Header */}
-        <Box sx={{ display: "flex", alignItems: "center", mb: 4 }}>
-            <IconButton onClick={() => navigate("/")} sx={{ mr: 2 }}>
-                <ArrowBackIcon />
-            </IconButton>
-            <Typography variant="h4" fontWeight="bold" sx={{ color: "#333" }}>
-                Shopping Cart
-            </Typography>
-            <Typography variant="h5" color="text.secondary" sx={{ ml: 2, fontWeight: "normal" }}>
-                ({cartItems.length} items)
-            </Typography>
-        </Box>
+      <Box sx={{ bgcolor: "#FAF9F6", minHeight: "88vh", py: { xs: 3, md: 5 } }}>
+        <Container maxWidth="lg">
+          {/* PAGE HEADER */}
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "wrap",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 2,
+              mb: 4,
+            }}
+          >
+            <Box>
+              <Button
+                startIcon={<ArrowBackIcon />}
+                onClick={() => navigate("/")}
+                sx={{
+                  color: "#666",
+                  px: 0,
+                  mb: 0.5,
+                  fontWeight: 600,
+                  "&:hover": { bgcolor: "transparent", color: "#141414" },
+                }}
+              >
+                Continue Shopping
+              </Button>
+              <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                <Typography
+                  variant="h4"
+                  sx={{
+                    fontWeight: 800,
+                    color: "#141414",
+                    fontSize: { xs: "1.6rem", md: "2rem" },
+                  }}
+                >
+                  Shopping Bag
+                </Typography>
+                <Chip
+                  label={`${totalUnits} ${totalUnits === 1 ? "item" : "items"}`}
+                  size="small"
+                  sx={{
+                    bgcolor: "#EFECE6",
+                    color: "#141414",
+                    fontWeight: 700,
+                  }}
+                />
+              </Box>
+            </Box>
+          </Box>
 
-        <Grid container spacing={4}>
-            {/* LEFT COLUMN: Cart Items */}
+          <Grid container spacing={4}>
+            {/* LEFT COLUMN: CART LINE ITEMS */}
             <Grid item xs={12} md={8}>
+              <Stack spacing={2}>
                 {cartItems.map((item, index) => {
-                    const data = getProductData(item);
-                    return (
-                        <Card 
-                            key={data._id || index} 
-                            sx={{ 
-                                mb: 2, 
-                                borderRadius: 3, 
-                                boxShadow: "0 2px 12px rgba(0,0,0,0.03)",
-                                border: "1px solid rgba(0,0,0,0.05)",
-                                overflow: "visible" 
-                            }}
-                        >
-                            <CardContent sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, alignItems: "center", p: 3 }}>
-                                {/* Product Image */}
-                                <Box sx={{ 
-                                    width: { xs: "100%", sm: "120px" }, 
-                                    height: "120px", 
-                                    display: "flex", 
-                                    justifyContent: "center", 
-                                    alignItems: "center",
-                                    bgcolor: "#f4f4f4",
-                                    borderRadius: 2,
-                                    mr: { xs: 0, sm: 3 },
-                                    mb: { xs: 2, sm: 0 }
-                                }}>
-                                    <img 
-                                        src={data.image} 
-                                        alt={data.name} 
-                                        style={{ maxWidth: "80%", maxHeight: "80%", objectFit: "contain" }} 
-                                    />
-                                </Box>
+                  const data = getProductData(item);
+                  const lineTotal = Number(data.price) * Number(data.quantity);
 
-                                {/* Product Details */}
-                                <Box sx={{ flex: 1, textAlign: { xs: "center", sm: "left" } }}>
-                                    <Typography variant="h6" fontWeight="600" sx={{ mb: 1 }}>
-                                        {data.name}
-                                    </Typography>
-                                    <Typography variant="h6" color="#6A1B1A" fontWeight="bold">
-                                        ₦{Number(data.price).toLocaleString()}
-                                    </Typography>
-                                </Box>
-
-                                {/* Quantity & Remove */}
-                                <Box sx={{ 
-                                    display: "flex", 
-                                    flexDirection: { xs: "row", sm: "column" }, 
-                                    alignItems: "center", 
-                                    justifyContent: "space-between",
-                                    mt: { xs: 2, sm: 0 },
-                                    width: { xs: "100%", sm: "auto" }
-                                }}>
-                                    
-                                    {/* Capsule Quantity Button */}
-                                    <Box sx={{ 
-                                        display: "flex", 
-                                        alignItems: "center", 
-                                        bgcolor: "#f5f5f5", 
-                                        borderRadius: 50, 
-                                        px: 1,
-                                        mb: { xs: 0, sm: 1 } 
-                                    }}>
-                                        <IconButton size="small" disabled={data.quantity <= 1} onClick={() => dispatch(decrementQuantity(data._id))}>
-                                            <RemoveIcon fontSize="small" />
-                                        </IconButton>
-                                        <Typography sx={{ mx: 2, fontWeight: "600" }}>{data.quantity}</Typography>
-                                        <IconButton size="small" onClick={() => dispatch(incrementQuantity(data._id))}>
-                                            <AddIcon fontSize="small" />
-                                        </IconButton>
-                                    </Box>
-
-                                    {/* Remove Link */}
-                                    <Button 
-                                        startIcon={<DeleteOutlineIcon />} 
-                                        color="error" 
-                                        size="small"
-                                        sx={{ textTransform: "none", ml: { xs: "auto", sm: 0 } }}
-                                        onClick={() => dispatch(removeCartItem({ productId: data._id }))}
-                                    >
-                                        Remove
-                                    </Button>
-                                </Box>
-                            </CardContent>
-                        </Card>
-                    );
-                })}
-            </Grid>
-
-            {/* RIGHT COLUMN: Order Summary */}
-            <Grid item xs={12} md={4}>
-                <Paper sx={{ p: 3, borderRadius: 3, boxShadow: "0 4px 20px rgba(0,0,0,0.05)", position: "sticky", top: 100 }}>
-                    <Typography variant="h6" fontWeight="bold" gutterBottom>
-                        Order Summary
-                    </Typography>
-                    <Divider sx={{ my: 2 }} />
-                    
-                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
-                        <Typography color="text.secondary">Subtotal</Typography>
-                        <Typography fontWeight="600">₦{totalAmount.toLocaleString()}</Typography>
-                    </Box>
-                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 2 }}>
-                        <Typography color="text.secondary">Delivery</Typography>
-                        <Typography color="text.secondary" sx={{ fontStyle: "italic" }}>Calculated at checkout</Typography>
-                    </Box>
-                    
-                    <Divider sx={{ my: 2 }} />
-                    
-                    <Box sx={{ display: "flex", justifyContent: "space-between", mb: 3 }}>
-                        <Typography variant="h6" fontWeight="bold">Total</Typography>
-                        <Typography variant="h5" fontWeight="bold" color="#6A1B1A">₦{totalAmount.toLocaleString()}</Typography>
-                    </Box>
-
-                    <Button
-                        fullWidth
-                        variant="contained"
-                        size="large"
-                        onClick={onCheckoutClick}
-                        sx={{ 
-                            bgcolor: "#6A1B1A", 
-                            py: 1.8, 
-                            borderRadius: 2,
-                            fontWeight: "bold",
-                            fontSize: "1rem",
-                            "&:hover": { bgcolor: "#8B2323" }
-                        }}
+                  return (
+                    <Paper
+                      key={data._id || index}
+                      elevation={0}
+                      sx={{
+                        p: { xs: 2, sm: 2.5 },
+                        borderRadius: 3,
+                        bgcolor: "#FFFFFF",
+                        border: "1px solid #EAE8E3",
+                        transition: "border-color 0.2s ease",
+                        "&:hover": { borderColor: "#D0CCC3" },
+                      }}
                     >
-                        Proceed to Checkout
-                    </Button>
-                </Paper>
+                      <Box
+                        sx={{
+                          display: "flex",
+                          flexDirection: { xs: "column", sm: "row" },
+                          alignItems: { xs: "stretch", sm: "center" },
+                          gap: { xs: 2, sm: 3 },
+                        }}
+                      >
+                        {/* Product Thumbnail */}
+                        <Box
+                          onClick={() =>
+                            data.isValid && navigate(`/product/${data._id}`)
+                          }
+                          sx={{
+                            width: { xs: "100%", sm: 112 },
+                            height: { xs: 140, sm: 112 },
+                            flexShrink: 0,
+                            display: "flex",
+                            justifyContent: "center",
+                            alignItems: "center",
+                            bgcolor: "#F7F6F2",
+                            borderRadius: 2.5,
+                            border: "1px solid #EFECE6",
+                            p: 1.5,
+                            cursor: data.isValid ? "pointer" : "default",
+                          }}
+                        >
+                          <img
+                            src={
+                              data.image ||
+                              "https://via.placeholder.com/150?text=No+Image"
+                            }
+                            alt={data.name}
+                            style={{
+                              maxWidth: "90%",
+                              maxHeight: "90%",
+                              objectFit: "contain",
+                            }}
+                          />
+                        </Box>
+
+                        {/* Product Info + Controls */}
+                        <Box
+                          sx={{
+                            flex: 1,
+                            display: "flex",
+                            flexDirection: "column",
+                            justifyContent: "space-between",
+                            gap: 1.5,
+                          }}
+                        >
+                          {/* Top Row: Name & Line Subtotal */}
+                          <Box
+                            sx={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "flex-start",
+                              gap: 2,
+                            }}
+                          >
+                            <Box>
+                              <Typography
+                                variant="subtitle1"
+                                onClick={() =>
+                                  data.isValid &&
+                                  navigate(`/product/${data._id}`)
+                                }
+                                sx={{
+                                  fontWeight: 700,
+                                  color: "#141414",
+                                  lineHeight: 1.35,
+                                  cursor: data.isValid ? "pointer" : "default",
+                                  "&:hover": {
+                                    color: data.isValid ? "#6A1B1A" : "#141414",
+                                  },
+                                }}
+                              >
+                                {data.name}
+                              </Typography>
+                              <Typography
+                                variant="body2"
+                                color="text.secondary"
+                                sx={{ mt: 0.3 }}
+                              >
+                                ₦{Number(data.price).toLocaleString()} each
+                              </Typography>
+                            </Box>
+
+                            <Typography
+                              variant="subtitle1"
+                              sx={{
+                                fontWeight: 800,
+                                color: "#6A1B1A",
+                                whiteSpace: "nowrap",
+                              }}
+                            >
+                              ₦{lineTotal.toLocaleString()}
+                            </Typography>
+                          </Box>
+
+                          {/* Bottom Row: Quantity Stepper & Remove */}
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "center",
+                              justifyContent: "space-between",
+                              pt: 1,
+                              borderTop: "1px solid #F4F2ED",
+                            }}
+                          >
+                            <Box
+                              sx={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                border: "1px solid #D0CCC3",
+                                borderRadius: 2,
+                                bgcolor: "#FAF9F6",
+                              }}
+                            >
+                              <IconButton
+                                size="small"
+                                disabled={data.quantity <= 1}
+                                onClick={() =>
+                                  dispatch(decrementQuantity(data._id))
+                                }
+                                sx={{ p: 0.7 }}
+                              >
+                                <RemoveIcon sx={{ fontSize: 16 }} />
+                              </IconButton>
+                              <Typography
+                                sx={{
+                                  px: 2,
+                                  fontWeight: 700,
+                                  fontSize: "0.9rem",
+                                  minWidth: 32,
+                                  textAlign: "center",
+                                }}
+                              >
+                                {data.quantity}
+                              </Typography>
+                              <IconButton
+                                size="small"
+                                onClick={() =>
+                                  dispatch(incrementQuantity(data._id))
+                                }
+                                sx={{ p: 0.7 }}
+                              >
+                                <AddIcon sx={{ fontSize: 16 }} />
+                              </IconButton>
+                            </Box>
+
+                            <Button
+                              startIcon={<DeleteOutlineIcon fontSize="small" />}
+                              size="small"
+                              onClick={() =>
+                                dispatch(
+                                  removeCartItem({ productId: data._id })
+                                )
+                              }
+                              sx={{
+                                color: "#777",
+                                fontWeight: 600,
+                                fontSize: "0.82rem",
+                                "&:hover": {
+                                  color: "#D32F2F",
+                                  bgcolor: "rgba(211, 47, 47, 0.06)",
+                                },
+                              }}
+                            >
+                              Remove
+                            </Button>
+                          </Box>
+                        </Box>
+                      </Box>
+                    </Paper>
+                  );
+                })}
+              </Stack>
             </Grid>
-        </Grid>
+
+            {/* RIGHT COLUMN: ORDER SUMMARY */}
+            <Grid item xs={12} md={4}>
+              <Paper
+                elevation={0}
+                sx={{
+                  p: { xs: 2.5, sm: 3.5 },
+                  borderRadius: 3,
+                  bgcolor: "#FFFFFF",
+                  border: "1px solid #EAE8E3",
+                  position: "sticky",
+                  top: 96,
+                }}
+              >
+                <Typography
+                  variant="h6"
+                  fontWeight={800}
+                  color="#141414"
+                  gutterBottom
+                >
+                  Order Summary
+                </Typography>
+
+                <Divider sx={{ my: 2 }} />
+
+                <Stack spacing={1.5} sx={{ mb: 2.5 }}>
+                  <Box
+                    sx={{ display: "flex", justifyContent: "space-between" }}
+                  >
+                    <Typography variant="body2" color="text.secondary">
+                      Subtotal ({totalUnits}{" "}
+                      {totalUnits === 1 ? "item" : "items"})
+                    </Typography>
+                    <Typography variant="body2" fontWeight={700} color="#141414">
+                      ₦{totalAmount.toLocaleString()}
+                    </Typography>
+                  </Box>
+
+                  <Box
+                    sx={{ display: "flex", justifyContent: "space-between" }}
+                  >
+                    <Typography variant="body2" color="text.secondary">
+                      Delivery Fee
+                    </Typography>
+                    <Typography
+                      variant="body2"
+                      color="text.secondary"
+                      sx={{ fontStyle: "italic" }}
+                    >
+                      Calculated at checkout
+                    </Typography>
+                  </Box>
+                </Stack>
+
+                <Divider sx={{ my: 2 }} />
+
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "baseline",
+                    mb: 3,
+                  }}
+                >
+                  <Typography variant="subtitle1" fontWeight={700} color="#141414">
+                    Estimated Total
+                  </Typography>
+                  <Typography
+                    variant="h5"
+                    fontWeight={800}
+                    color="#6A1B1A"
+                  >
+                    ₦{totalAmount.toLocaleString()}
+                  </Typography>
+                </Box>
+
+                <Button
+                  fullWidth
+                  variant="contained"
+                  size="large"
+                  onClick={onCheckoutClick}
+                  sx={{
+                    bgcolor: "#6A1B1A",
+                    py: 1.6,
+                    borderRadius: 2.5,
+                    fontWeight: 700,
+                    fontSize: "0.95rem",
+                    "&:hover": { bgcolor: "#4A100F" },
+                  }}
+                >
+                  {auth.authenticate
+                    ? "Proceed to Checkout"
+                    : "Sign In to Checkout"}
+                </Button>
+
+                <Box
+                  sx={{
+                    mt: 2,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: 0.75,
+                    color: "text.secondary",
+                  }}
+                >
+                  <LockOutlinedIcon sx={{ fontSize: 15 }} />
+                  <Typography variant="caption">
+                    Encrypted checkout powered by Paystack
+                  </Typography>
+                </Box>
+              </Paper>
+            </Grid>
+          </Grid>
+        </Container>
       </Box>
     </Layout>
   );

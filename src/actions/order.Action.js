@@ -6,8 +6,6 @@ export const addOrder = (payload) => {
     dispatch({ type: orderConstants.ADD_USER_ORDER_REQUEST });
 
     try {
-      console.log("payload", payload);
-
       const { token } = getState().auth;
       const config = {
         headers: {
@@ -22,8 +20,6 @@ export const addOrder = (payload) => {
           type: orderConstants.ADD_USER_ORDER_SUCCESS,
           payload: { order: res.data.order },
         });
-        console.log("order created action");
-
         dispatch({ type: cartConstant.RESET_CART });
       }
     } catch (error) {
@@ -54,7 +50,6 @@ export const getOrders = () => {
         },
       };
       const res = await api.get("/order/get", config);
-      console.log("orders;", res.data);
 
       if (res.status === 200) {
         dispatch({
@@ -73,12 +68,40 @@ export const getOrders = () => {
   };
 };
 
+// Fetch orders containing the logged-in seller's products
+export const getSellerOrders = () => {
+  return async (dispatch, getState) => {
+    dispatch({ type: orderConstants.GET_ALL_ORDERS_REQUEST });
+    try {
+      const { auth } = getState();
+      const res = await api.get("/order/seller-orders", {
+        headers: { Authorization: `Bearer ${auth.token}` },
+      });
+
+      if (res.status === 200) {
+        const { orders, totalSales } = res.data;
+        dispatch({
+          type: orderConstants.GET_ALL_ORDERS_SUCCESS,
+          payload: { orders, totalSales },
+        });
+      }
+    } catch (error) {
+      console.log("Seller Orders Fetch Error:", error);
+      dispatch({
+        type: orderConstants.GET_ALL_ORDERS_FAILURE,
+        payload: {
+          error: error.response ? error.response.data.error : error.message,
+        },
+      });
+    }
+  };
+};
+
 export const getAllOrders = () => {
   return async (dispatch, getState) => {
     dispatch({ type: orderConstants.GET_ALL_ORDERS_REQUEST });
     try {
       const { auth } = getState();
-
       const config = {
         headers: {
           Authorization: `Bearer ${auth.token}`,
@@ -119,13 +142,16 @@ export const updateOrderStatus = (payload) => {
       const res = await api.patch(
         `/order/updateStatus/${payload.orderId}`,
         payload,
-        config,
+        config
       );
 
       if (res.status === 200) {
         dispatch({ type: orderConstants.UPDATE_ORDER_STATUS_SUCCESS });
-        // Refresh the list immediately to show the new status
-        dispatch(getAllOrders());
+        if (auth.user?.role === "seller") {
+          dispatch(getSellerOrders());
+        } else {
+          dispatch(getAllOrders());
+        }
       }
     } catch (error) {
       dispatch({
@@ -137,10 +163,11 @@ export const updateOrderStatus = (payload) => {
     }
   };
 };
+
 export const cancelOrder = (payload) => {
   return async (dispatch, getState) => {
     dispatch({ type: orderConstants.CANCEL_ORDER_REQUEST });
-    
+
     try {
       const { token } = getState().auth;
       const config = {
@@ -150,13 +177,12 @@ export const cancelOrder = (payload) => {
         },
       };
       const res = await api.post("/order/cancel", payload, config);
-      
+
       if (res.status === 200) {
         dispatch({
           type: orderConstants.CANCEL_ORDER_SUCCESS,
           payload: { order: res.data.order },
         });
-        // Refresh the list immediately after cancelling
         dispatch(getOrders());
       } else {
         dispatch({
@@ -165,7 +191,9 @@ export const cancelOrder = (payload) => {
         });
       }
     } catch (error) {
-      const errorMsg = error.response ? error.response.data.error : error.message;
+      const errorMsg = error.response
+        ? error.response.data.error
+        : error.message;
       dispatch({
         type: orderConstants.CANCEL_ORDER_FAILURE,
         payload: { error: errorMsg },
@@ -178,14 +206,13 @@ export const getOrderDetails = (payload) => {
   return async (dispatch, getState) => {
     dispatch({ type: orderConstants.GET_ORDER_DETAILS_REQUEST });
     try {
-      const { token } = getState().auth; // Ensure we get token correctly
+      const { token } = getState().auth;
       const config = {
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
       };
-      // Payload should be { orderId: "..." }
       const res = await api.post(`/order/get-order-details`, payload, config);
 
       if (res.status === 200) {

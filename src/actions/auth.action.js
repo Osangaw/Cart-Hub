@@ -1,40 +1,40 @@
 import api from "./axios";
 import { authConstants, cartConstant } from "./constants";
-import { addToCart, getCartItems } from "./cart.Action"; 
 
 export const signup = (user) => {
-    return async (dispatch) => {
-        dispatch({ type: authConstants.SIGNUP_REQUEST });
-        
-        try {
-            const res = await api.post(`/signup`, {
-                ...user
-            });
+  return async (dispatch) => {
+    dispatch({ type: authConstants.SIGNUP_REQUEST });
 
-            if (res.status === 201) {
-                const { message } = res.data;
-                dispatch({
-                    type: authConstants.SIGNUP_SUCCESS,
-                    payload: { message }
-                });
-            } else {
-                dispatch({
-                    type: authConstants.SIGNUP_FAILURE,
-                    payload: { error: res.data.message }
-                });
-            }
-        } catch (error) {
-            console.log("Signup Error:", error);
-            dispatch({
-                type: authConstants.SIGNUP_FAILURE,
-                payload: { 
-                    error: error.response && error.response.data 
-                        ? error.response.data.message 
-                        : "Something went wrong" 
-                }
-            });
-        }
-    };
+    try {
+      const res = await api.post(`/signup`, {
+        ...user,
+      });
+
+      if (res.status === 201) {
+        const { message } = res.data;
+        dispatch({
+          type: authConstants.SIGNUP_SUCCESS,
+          payload: { message },
+        });
+      } else {
+        dispatch({
+          type: authConstants.SIGNUP_FAILURE,
+          payload: { error: res.data.message },
+        });
+      }
+    } catch (error) {
+      console.log("Signup Error:", error);
+      dispatch({
+        type: authConstants.SIGNUP_FAILURE,
+        payload: {
+          error:
+            error.response && error.response.data
+              ? error.response.data.message
+              : "Something went wrong",
+        },
+      });
+    }
+  };
 };
 
 export const login = (user) => {
@@ -56,14 +56,46 @@ export const login = (user) => {
           type: authConstants.LOGIN_SUCCESS,
           payload: { token, user },
         });
-        
       }
     } catch (error) {
       console.log("Login Action Error:", error);
       dispatch({
         type: authConstants.LOGIN_FAILURE,
-        payload: { error: error.response ? error.response.data.error : "Login Failed" },
+        payload: {
+          error: error.response
+            ? error.response.data.message || error.response.data.error
+            : "Login Failed",
+        },
       });
+    }
+  };
+};
+
+// Upgrade an existing Buyer account into a Vendor ('seller')
+export const becomeSeller = (storeData) => {
+  return async (dispatch, getState) => {
+    try {
+      const { token } = getState().auth;
+      const res = await api.post("/become-seller", storeData, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (res.status === 200) {
+        const { token: newToken, user } = res.data;
+        localStorage.setItem("token", newToken);
+        localStorage.setItem("user", JSON.stringify(user));
+
+        dispatch({
+          type: authConstants.LOGIN_SUCCESS,
+          payload: { token: newToken, user },
+        });
+        return res.data;
+      }
+    } catch (error) {
+      console.log("Become Seller Error:", error);
+      throw error.response
+        ? error.response.data
+        : { message: "Could not activate seller account" };
     }
   };
 };
@@ -77,80 +109,66 @@ export const isUserLoggedIn = () => {
         type: authConstants.LOGIN_SUCCESS,
         payload: { token, user },
       });
-    } else {
-     // console.log("No token found, user is Guest.");
     }
   };
 };
 
 export const signout = () => {
-    return async (dispatch) => {
-        
-        dispatch({ type: authConstants.LOGOUT_REQUEST });
-
-        // 1. Clear Browser Storage
-        localStorage.clear(); 
-        // OR clear specific items if you want to keep some settings:
-        // localStorage.removeItem('token');
-        // localStorage.removeItem('user');
-        // localStorage.removeItem('cart'); // If you store cart locally
-
-        // 2. Reset Auth State
-        dispatch({ type: authConstants.LOGOUT_SUCCESS });
-
-        // 3. Reset Cart State (Optional but recommended)
-        dispatch({ type: cartConstant.RESET_CART });
-    }
-}
+  return async (dispatch) => {
+    dispatch({ type: authConstants.LOGOUT_REQUEST });
+    localStorage.clear();
+    dispatch({ type: authConstants.LOGOUT_SUCCESS });
+    dispatch({ type: cartConstant.RESET_CART });
+  };
+};
 
 export const forgotPassword = (email) => {
-    return async (dispatch) => {
-        try {
-            const res = await api.post("/forgot-password", { email });
-            return res.data;
-        } catch (error) {
-            console.log("Forgot Password Error", error);
-            throw error.response ? error.response.data : { message: "Something went wrong" };
-        }
-    };
+  return async () => {
+    try {
+      const res = await api.post("/forgot-password", { email });
+      return res.data;
+    } catch (error) {
+      console.log("Forgot Password Error", error);
+      throw error.response
+        ? error.response.data
+        : { message: "Something went wrong" };
+    }
+  };
 };
 
 export const resetPassword = (data) => {
-    return async (dispatch) => {
-        try {
-            const res = await api.post("/reset-password", data);
-            return res.data;
-        } catch (error) {
-            console.log("Reset Password Error", error);
-            throw error.response ? error.response.data : { message: "Something went wrong" };
-        }
-    };
+  return async () => {
+    try {
+      const res = await api.post("/reset-password", data);
+      return res.data;
+    } catch (error) {
+      console.log("Reset Password Error", error);
+      throw error.response
+        ? error.response.data
+        : { message: "Something went wrong" };
+    }
+  };
 };
 
 const mergeCart = async (token) => {
-  const localCart = localStorage.getItem("cart") 
-    ? JSON.parse(localStorage.getItem("cart")) 
+  const localCart = localStorage.getItem("cart")
+    ? JSON.parse(localStorage.getItem("cart"))
     : [];
 
   if (localCart.length > 0) {
-    console.log("Merging guest cart...", localCart);
-    
-    const itemsToSync = localCart.map(item => ({
-        product: item.product._id || item.product, 
-        quantity: item.quantity
+    const itemsToSync = localCart.map((item) => ({
+      product: item.product._id || item.product,
+      quantity: item.quantity,
     }));
 
     try {
-      await api.post("/cart/add", 
-        { cartItems: itemsToSync }, 
-        { headers: { Authorization: `Bearer ${token}` } } 
+      await api.post(
+        "/cart/add",
+        { cartItems: itemsToSync },
+        { headers: { Authorization: `Bearer ${token}` } }
       );
-
-  
       localStorage.removeItem("cart");
-      console.log("Cart merged successfully");
       return true;
-
     } catch (error) {
       console.log("Cart merge failed:", error);
       return false;
