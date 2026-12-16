@@ -111,7 +111,7 @@ const cartReducer = (state = initState, action) => {
 
     case cartConstant.RESET_CART:
             return {
-                ...initialState
+                ...initState
             };
 
     default:
