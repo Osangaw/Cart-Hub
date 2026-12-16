@@ -1,6 +1,6 @@
 import { cartConstant } from "../actions/constants";
 
-const initialState = {
+const initState = {
   cartItems: [],
   loading: false,
   error: null,
